@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>美团酒店限时福利 - 领取您的专属优惠</title>
+    <meta name="description" content="美团酒店官方补贴活动，限时领取优惠券，订房立减最高138元">
+    <style>
+        :root {
+            --primary-color: #FFD101;
+            --secondary-color: #333333;
+            --accent-color: #FF5722;
+            --bg-color: #F5F5F5;
+            --text-gray: #666666;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; background-color: var(--bg-color); color: var(--secondary-color); line-height: 1.5; padding-bottom: 60px; }
+
+        /* 头部 */
+        .header {
+            background: linear-gradient(135deg, #FFD101 0%, #FFB300 100%);
+            padding: 25px 15px 20px;
+            text-align: center;
+            border-bottom-left-radius: 20px;
+            border-bottom-right-radius: 20px;
+            box-shadow: 0 4px 10px rgba(255, 209, 1, 0.3);
+        }
+        .header h1 { font-size: 26px; font-weight: 800; color: #000; margin-bottom: 8px; }
+        .header p { font-size: 14px; color: #333; font-weight: 600; }
+        .header-icon { font-size: 40px; margin-bottom: 10px; }
+
+        /* 倒计时 */
+        .timer-bar {
+            background: #fff;
+            margin: 15px;
+            padding: 12px 15px;
+            border-radius: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        }
+        .timer-text { font-size: 14px; color: var(--accent-color); font-weight: 700; }
+        .timer-count { font-size: 18px; font-weight: 800; color: var(--accent-color); font-family: monospace; background: #FFF0E6; padding: 4px 10px; border-radius: 6px; }
+
+        /* 统计信息 */
+        .stats-bar {
+            background: #fff;
+            margin: 0 15px 15px;
+            padding: 12px 15px;
+            border-radius: 10px;
+            display: flex;
+            justify-content: space-around;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        }
+        .stat-item { text-align: center; }
+        .stat-num { font-size: 18px; font-weight: 800; color: var(--accent-color); }
+        .stat-label { font-size: 11px; color: var(--text-gray); }
+
+        /* 链接卡片 */
+        .container { padding: 0 15px; }
+        
+        .card {
+            background: #fff;
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+            transition: transform 0.2s, box-shadow 0.2s;
+            position: relative;
+            overflow: hidden;
+            cursor: pointer;
+            border: 1px solid #eee;
+        }
+        .card:active { transform: scale(0.98); box-shadow: 0 4px 12px rgba(0,0,0,0.15); }
+
+        .card-left { flex: 1; z-index: 2; }
+        .card-icon { font-size: 28px; margin-bottom: 6px; }
+        .card-title { font-size: 16px; font-weight: 700; margin-bottom: 4px; color: #000; }
+        .card-desc { font-size: 12px; color: var(--text-gray); margin-bottom: 8px; }
+        .card-tag { 
+            display: inline-block; 
+            background: #FFF0E6; 
+            color: var(--accent-color); 
+            font-size: 10px; 
+            padding: 3px 8px; 
+            border-radius: 4px; 
+            font-weight: 600;
+        }
+
+        .card-btn {
+            background: linear-gradient(135deg, #FF5722 0%, #FF7043 100%);
+            color: #fff;
+            border: none;
+            padding: 10px 18px;
+            border-radius: 22px;
+            font-size: 14px;
+            font-weight: 700;
+            white-space: nowrap;
+            z-index: 2;
+            text-decoration: none;
+            display: inline-block;
+            box-shadow: 0 2px 6px rgba(255, 87, 34, 0.3);
+        }
+
+        .progress-bg {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            height: 4px;
+            background: #eee;
+            width: 100%;
+        }
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #FFD101 0%, #FFB300 100%);
+            width: 0%;
+            transition: width 1.5s ease-in-out;
+        }
+
+        /* 底部按钮 */
+        .bottom-bar {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: #fff;
+            padding: 12px 15px;
+            box-shadow: 0 -2px 10px rgba(0,0,0,0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 100;
+        }
+        .bottom-text { font-size: 13px; color: var(--text-gray); }
+        .bottom-btn {
+            background: linear-gradient(135deg, #FFD101 0%, #FFB300 100%);
+            color: #000;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 25px;
+            font-size: 16px;
+            font-weight: 800;
+            box-shadow: 0 2px 8px rgba(255, 209, 1, 0.4);
+        }
+
+        /* 底部声明 */
+        .footer {
+            text-align: center;
+            font-size: 10px;
+            color: #999;
+            padding: 30px 15px 80px;
+            line-height: 1.8;
+        }
+
+        /* 弹窗 */
+        .toast {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(0,0,0,0.85);
+            color: #fff;
+            padding: 14px 24px;
+            border-radius: 10px;
+            font-size: 15px;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s;
+            z-index: 999;
+            font-weight: 600;
+        }
+        .toast.show { opacity: 1; }
+
+        /* 动画 */
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+        .pulse { animation: pulse 2s infinite; }
+
+        /* 热门标识 */
+        .hot-badge {
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            background: #FF5722;
+            color: #fff;
+            font-size: 10px;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-weight: 700;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- 头部 -->
+    <div class="header">
+        <div class="header-icon">🏨</div>
+        <h1>美团酒店福利社</h1>
+        <p>官方补贴 · 限时领取 · 订房立减</p>
+    </div>
+
+    <!-- 倒计时 -->
+    <div class="timer-bar">
+        <span class="timer-text">⚡ 活动剩余时间</span>
+        <span class="timer-count" id="countdown">02:59:59</span>
+    </div>
+
+    <!-- 统计信息 -->
+    <div class="stats-bar">
+        <div class="stat-item">
+            <div class="stat-num">23,456</div>
+            <div class="stat-label">已领取人数</div>
+        </div>
+        <div class="stat-item">
+            <div class="stat-num">138元</div>
+            <div class="stat-label">最高立减</div>
+        </div>
+        <div class="stat-item">
+            <div class="stat-num">95%</div>
+            <div class="stat-label">成功率</div>
+        </div>
+    </div>
+
+    <!-- 5个链接卡片 -->
+    <div class="container">
+        
+        <!-- 链接1 -->
+        <div class="card pulse" onclick="trackClick('link01')">
+            <div class="hot-badge">🔥 热门</div>
+            <div class="card-left">
+                <div class="card-icon">🎁</div>
+                <div class="card-title">新人专享138元券</div>
+                <div class="card-desc">首次预订直接抵扣，全国通用</div>
+                <span class="card-tag">无门槛</span>
+            </div>
+            <a href="https://您的美团链接1" class="card-btn" target="_blank">立即领取</a>
+            <div class="progress-bg"><div class="progress-fill" style="width: 85%"></div></div>
+        </div>
+
+        <!-- 链接2 -->
+        <div class="card" onclick="trackClick('link02')">
+            <div class="card-left">
+                <div class="card-icon">📅</div>
+                <div class="card-title">周末特惠连住券</div>
+                <div class="card-desc">周五至周日可用，连住更优惠</div>
+                <span class="card-tag">限时</span>
+            </div>
+            <a href="https://您的美团链接2" class="card-btn" target="_blank">查看房源</a>
+            <div class="progress-bg"><div class="progress-fill" style="width: 65%"></div></div>
+        </div>
+
+        <!-- 链接3 -->
+        <div class="card" onclick="trackClick('link03')">
+            <div class="card-left">
+                <div class="card-icon">👑</div>
+                <div class="card-title">高端酒店5折券</div>
+                <div class="card-desc">四星级以上专享，限量发放</div>
+                <span class="card-tag">稀缺</span>
+            </div>
+            <a href="https://您的美团链接3" class="card-btn" target="_blank">马上抢购</a>
+            <div class="progress-bg"><div class="progress-fill" style="width: 45%"></div></div>
+        </div>
+
+        <!-- 链接4 -->
+        <div class="card" onclick="trackClick('link04')">
+            <div class="card-left">
+                <div class="card-icon">🌙</div>
+                <div class="card-title">今夜特价低至50元</div>
+                <div class="card-desc">深夜订房专属，即订即住</div>
+                <span class="card-tag">今晚</span>
+            </div>
+            <a href="https://您的美团链接4" class="card-btn" target="_blank">查看附近</a>
+            <div class="progress-bg"><div class="progress-fill" style="width: 70%"></div></div>
+        </div>
+
+        <!-- 链接5 -->
+        <div class="card" onclick="trackClick('link05')">
+            <div class="hot-badge">✨ 推荐</div>
+            <div class="card-left">
+                <div class="card-icon">🎰</div>
+                <div class="card-title">会员抽全额免单</div>
+                <div class="card-desc">老用户专属，100%中奖</div>
+                <span class="card-tag">必中</span>
+            </div>
+            <a href="https://您的美团链接5" class="card-btn" target="_blank">参与抽奖</a>
+            <div class="progress-bg"><div class="progress-fill" style="width: 90%"></div></div>
+        </div>
+
+    </div>
+
+    <!-- 底部声明 -->
+    <div class="footer">
+        <p>注：本次活动由美团酒店官方支持，具体规则以页面显示为准。</p>
+        <p>优惠券数量有限，领完即止。本页面仅为活动入口。</p>
+        <p>隐私保护：我们不收集任何个人敏感信息。</p>
+        <p style="margin-top:15px;">© 2026 酒店福利推广中心</p>
+    </div>
+
+    <!-- 底部固定按钮 -->
+    <div class="bottom-bar">
+        <div class="bottom-text">剩余名额 <span style="color:#FF5722;font-weight:700;">127</span> 个</div>
+        <button class="bottom-btn pulse" onclick="scrollToTop()">立即领取</button>
+    </div>
+
+    <!-- 提示框 -->
+    <div class="toast" id="toast">🎉 正在跳转至领取页面...</div>
+
+    <script>
+        // 1. 倒计时逻辑
+        function startTimer(duration, display) {
+            var timer = duration, hours, minutes, seconds;
+            setInterval(function () {
+                hours = parseInt(timer / 3600, 10);
+                minutes = parseInt((timer % 3600) / 60, 10);
+                seconds = parseInt(timer % 60, 10);
+
+                hours = hours < 10 ? "0" + hours : hours;
+                minutes = minutes < 10 ? "0" + minutes : minutes;
+                seconds = seconds < 10 ? "0" + seconds : seconds;
+
+                display.textContent = hours + ":" + minutes + ":" + seconds;
+
+                if (--timer < 0) {
+                    timer = duration;
+                }
+            }, 1000);
+        }
+
+        // 2. 点击追踪逻辑
+        function trackClick(linkId) {
+            // 显示提示
+            var toast = document.getElementById('toast');
+            toast.classList.add('show');
+            setTimeout(function(){ toast.classList.remove('show'); }, 1200);
+
+            // 百度统计事件追踪（如有）
+            if(typeof _hmt !== 'undefined') {
+                _hmt.push(['_trackEvent', 'hotel_coupon', 'click', linkId]);
+            }
+
+            // 控制台输出（用于调试）
+            console.log("用户点击: " + linkId + " 时间: " + new Date().toISOString());
+        }
+
+        // 3. 滚动到顶部
+        function scrollToTop() {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // 4. 智能APP唤起（可选）
+        function openApp(url) {
+            var userAgent = navigator.userAgent;
+            if (/Android/i.test(userAgent)) {
+                window.location.href = url;
+                setTimeout(function() {
+                    window.location.href = "https://www.meituan.com/app";
+                }, 3000);
+            } else if (/iPhone/i.test(userAgent)) {
+                window.location.href = url;
+                setTimeout(function() {
+                    window.location.href = "https://apps.apple.com/app/meituan";
+                }, 3000);
+            }
+        }
+
+        // 5. 进度条动画
+        window.onload = function () {
+            // 倒计时初始化（3小时）
+            var threeHours = 60 * 60 * 3;
+            var display = document.querySelector('#countdown');
+            startTimer(threeHours, display);
+
+            // 进度条动画
+            setTimeout(function() {
+                var progressFills = document.querySelectorAll('.progress-fill');
+                progressFills.forEach(function(fill) {
+                    var targetWidth = fill.style.width;
+                    fill.style.width = '0%';
+                    setTimeout(function() {
+                        fill.style.width = targetWidth;
+                    }, 100);
+                });
+            }, 500);
+        };
+    </script>
+
+</body>
+</html>
